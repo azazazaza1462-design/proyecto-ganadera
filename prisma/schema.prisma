@@ -1,0 +1,299 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ====================== ENUMS ======================
+
+enum Rol {
+  ADMIN
+  EMPLEADO
+  VETERINARIO
+}
+
+enum Sexo {
+  MACHO
+  HEMBRA
+}
+
+enum CategoriaAnimal {
+  DONADORA
+  RECEPTORA
+  SEMENTAL
+  CRIA
+  NOVILLA
+  ENGORDA
+}
+
+enum EstatusReproductivo {
+  VACIA
+  EN_SINCRONIZACION
+  TRANSFERIDA
+  PRENADA_CONFIRMADA
+  GESTACION_TEMPRANA
+  GESTACION_MEDIA
+  GESTACION_TARDIA
+  PROXIMA_PARTO
+  LACTANDO
+  DESCANSO
+  DESCARTADA
+}
+
+enum EstatusVenta {
+  NO_DISPONIBLE
+  DISPONIBLE
+  RESERVADO
+  VENDIDO
+}
+
+enum TipoEvento {
+  SINCRONIZACION
+  TRANSFERENCIA_EMBRION
+  DIAGNOSTICO_GESTACION
+  VACUNACION
+  DESPARASITACION
+  PARTO
+  ABORTO
+  PESAJE
+  CONDICION_CORPORAL
+  TRATAMIENTO
+  REVISION_GENERAL
+}
+
+enum CalidadGenetica {
+  ELITE
+  ALTA
+  MEDIA
+  COMERCIAL
+}
+
+enum EstatusEmbrion {
+  DISPONIBLE
+  USADO
+  DESCARTADO
+}
+
+enum CanalNotificacion {
+  WHATSAPP
+  EMAIL
+  CONSOLA
+}
+
+enum EstadoRecordatorio {
+  ENVIADO
+  FALLIDO
+}
+
+// ====================== MODELOS ======================
+
+model Usuario {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  nombre    String
+  password  String
+  rol       Rol      @default(EMPLEADO)
+  activo    Boolean  @default(true)
+  telefono  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  eventosCreados Evento[]      @relation("EventoCreador")
+  tratamientos   Tratamiento[]
+}
+
+model Raza {
+  id              String   @id @default(cuid())
+  nombre          String   @unique
+  origen          String?
+  descripcion     String?  @db.Text
+  caracteristicas String?  @db.Text
+  fotoUrl         String?
+  createdAt       DateTime @default(now())
+
+  animales Animal[]
+}
+
+model LineaGenetica {
+  id            String   @id @default(cuid())
+  nombre        String
+  descripcion   String?  @db.Text
+  origen        String?
+  certificacion String?
+  createdAt     DateTime @default(now())
+
+  animales Animal[]
+}
+
+model Animal {
+  id              String    @id @default(cuid())
+  arete           String    @unique
+  nombre          String?
+  sexo            Sexo
+  categoria       CategoriaAnimal
+  fechaNacimiento DateTime?
+  fechaIngreso    DateTime  @default(now())
+
+  // Genética
+  razaId              String
+  raza                Raza            @relation(fields: [razaId], references: [id])
+  porcentajeRaza      Float?          @default(100)
+  lineaGeneticaId     String?
+  lineaGenetica       LineaGenetica?  @relation(fields: [lineaGeneticaId], references: [id])
+  calidadGenetica     CalidadGenetica @default(MEDIA)
+  registroGenealogico String?
+  pedigreeUrl         String?
+
+  // Pedigree (auto-relación recursiva)
+  padreId       String?
+  padre         Animal?  @relation("Padre", fields: [padreId], references: [id])
+  hijosPorPadre Animal[] @relation("Padre")
+  madreId       String?
+  madre         Animal?  @relation("Madre", fields: [madreId], references: [id])
+  hijosPorMadre Animal[] @relation("Madre")
+
+  // Estado actual
+  estatusReproductivo EstatusReproductivo @default(VACIA)
+  estatusVenta        EstatusVenta        @default(NO_DISPONIBLE)
+  precioVenta         Decimal?            @db.Decimal(10, 2)
+  ubicacion           String?
+  pesoActual          Float?
+  condicionCorporal   Float?
+
+  // Multimedia
+  fotoPrincipal String?
+  fotos         String[]
+  videoUrl      String?
+
+  // Metadata
+  observaciones String?  @db.Text
+  activo        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relaciones
+  eventos             Evento[]
+  tratamientos        Tratamiento[]
+  pesajes             Pesaje[]
+  embrionesProducidos Embrion[]     @relation("EmbrionDonadora")
+  embrionesPaternos   Embrion[]     @relation("EmbrionToro")
+  embrionesRecibidos  Evento[]      @relation("EventoEmbrionReceptora")
+
+  @@index([estatusReproductivo])
+  @@index([estatusVenta])
+  @@index([categoria])
+  @@index([razaId])
+}
+
+model Embrion {
+  id              String         @id @default(cuid())
+  codigo          String         @unique
+  donadoraId      String
+  donadora        Animal         @relation("EmbrionDonadora", fields: [donadoraId], references: [id])
+  toroId          String?
+  toro            Animal?        @relation("EmbrionToro", fields: [toroId], references: [id])
+  toroExterno     String?
+  fechaProduccion DateTime
+  calidad         String?
+  ubicacionTermo  String?
+  costo           Decimal?       @db.Decimal(10, 2)
+  estatus         EstatusEmbrion @default(DISPONIBLE)
+  observaciones   String?        @db.Text
+  createdAt       DateTime       @default(now())
+
+  eventoUso Evento?
+}
+
+model Evento {
+  id              String     @id @default(cuid())
+  animalId        String
+  animal          Animal     @relation(fields: [animalId], references: [id])
+  tipo            TipoEvento
+  fechaProgramada DateTime
+  fechaRealizada  DateTime?
+  completado      Boolean    @default(false)
+
+  // Para transferencia de embriones
+  embrionId   String?  @unique
+  embrion     Embrion? @relation(fields: [embrionId], references: [id])
+  receptoraId String?
+  receptora   Animal?  @relation("EventoEmbrionReceptora", fields: [receptoraId], references: [id])
+
+  resultado     String? @db.Text
+  observaciones String? @db.Text
+
+  creadoPorId String?
+  creadoPor   Usuario? @relation("EventoCreador", fields: [creadoPorId], references: [id])
+
+  recordatorios Recordatorio[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([fechaProgramada])
+  @@index([completado])
+}
+
+// Registro de avisos enviados por evento. La unicidad (evento + hito + canal)
+// evita reenviar el mismo recordatorio aunque el cron corra varias veces al día.
+model Recordatorio {
+  id       String             @id @default(cuid())
+  eventoId String
+  evento   Evento             @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+  hito     String // "7d" | "3d" | "1d" | "0d" | "atrasado"
+  canal    CanalNotificacion
+  estado   EstadoRecordatorio @default(ENVIADO)
+  destino  String? // teléfono o email al que se envió
+  mensaje  String             @db.Text
+  error    String?            @db.Text
+
+  createdAt DateTime @default(now())
+
+  @@unique([eventoId, hito, canal])
+  @@index([createdAt])
+}
+
+model Tratamiento {
+  id              String   @id @default(cuid())
+  animalId        String
+  animal          Animal   @relation(fields: [animalId], references: [id])
+  medicamento     String
+  dosis           String
+  via             String?
+  motivo          String
+  fechaAplicacion DateTime @default(now())
+  costo           Decimal? @db.Decimal(10, 2)
+  aplicadoPorId   String?
+  aplicadoPor     Usuario? @relation(fields: [aplicadoPorId], references: [id])
+  observaciones   String?  @db.Text
+  createdAt       DateTime @default(now())
+}
+
+model Pesaje {
+  id                String   @id @default(cuid())
+  animalId          String
+  animal            Animal   @relation(fields: [animalId], references: [id])
+  peso              Float
+  condicionCorporal Float?
+  fecha             DateTime @default(now())
+  observaciones     String?
+}
+
+model ConfiguracionRancho {
+  id           String  @id @default(cuid())
+  nombre       String
+  descripcion  String? @db.Text
+  historia     String? @db.Text
+  mision       String? @db.Text
+  direccion    String?
+  telefono     String?
+  email        String?
+  whatsapp     String?
+  facebook     String?
+  instagram    String?
+  logoUrl      String?
+  heroImageUrl String?
+}

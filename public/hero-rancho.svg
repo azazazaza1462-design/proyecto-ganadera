@@ -1,0 +1,80 @@
+<svg width="1600" height="800" viewBox="0 0 1600 800" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2B2118"/>
+      <stop offset="0.45" stop-color="#5b3d28"/>
+      <stop offset="0.72" stop-color="#b5763b"/>
+      <stop offset="1" stop-color="#e3a14e"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.72" cy="0.78" r="0.5">
+      <stop offset="0" stop-color="#ffe6a8"/>
+      <stop offset="0.4" stop-color="#f6c061" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#f6c061" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hill1" x1="0" y1="380" x2="0" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6e7d4a"/>
+      <stop offset="1" stop-color="#566437"/>
+    </linearGradient>
+    <linearGradient id="hill2" x1="0" y1="470" x2="0" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4f6135"/>
+      <stop offset="1" stop-color="#3c4d28"/>
+    </linearGradient>
+    <linearGradient id="hill3" x1="0" y1="560" x2="0" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#33421f"/>
+      <stop offset="1" stop-color="#222e15"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Cielo -->
+  <rect width="1600" height="800" fill="url(#sky)"/>
+  <rect width="1600" height="800" fill="url(#sun)"/>
+  <circle cx="1150" cy="600" r="120" fill="#ffe9b0" fill-opacity="0.9"/>
+
+  <!-- Colinas lejanas -->
+  <path d="M0 430 C 250 360, 520 410, 800 380 C 1080 350, 1350 420, 1600 390 L1600 800 L0 800 Z" fill="url(#hill1)" fill-opacity="0.85"/>
+  <!-- Colinas medias -->
+  <path d="M0 520 C 300 470, 600 540, 900 500 C 1180 465, 1400 530, 1600 505 L1600 800 L0 800 Z" fill="url(#hill2)"/>
+  <!-- Pradera frontal -->
+  <path d="M0 620 C 280 580, 560 640, 860 615 C 1160 590, 1380 645, 1600 625 L1600 800 L0 800 Z" fill="url(#hill3)"/>
+
+  <!-- Ganado pastando (siluetas) -->
+  <g fill="#1c2611" fill-opacity="0.92">
+    <g transform="translate(360 600) scale(1.1)">
+      <ellipse cx="0" cy="0" rx="26" ry="13"/>
+      <rect x="-22" y="8" width="5" height="18" rx="2"/>
+      <rect x="-8" y="8" width="5" height="18" rx="2"/>
+      <rect x="8" y="8" width="5" height="18" rx="2"/>
+      <rect x="18" y="8" width="5" height="18" rx="2"/>
+      <path d="M22 -6 q14 -2 17 6 q-9 3 -17 -1z"/>
+      <path d="M37 -2 l7 -6 M37 0 l8 -1"/>
+    </g>
+    <g transform="translate(620 640) scale(1.4)">
+      <ellipse cx="0" cy="0" rx="26" ry="13"/>
+      <rect x="-22" y="8" width="5" height="18" rx="2"/>
+      <rect x="-8" y="8" width="5" height="18" rx="2"/>
+      <rect x="8" y="8" width="5" height="18" rx="2"/>
+      <rect x="18" y="8" width="5" height="18" rx="2"/>
+      <path d="M22 -6 q14 -2 17 6 q-9 3 -17 -1z"/>
+      <path d="M37 -2 l7 -6 M37 0 l8 -1"/>
+    </g>
+    <g transform="translate(980 620) scale(1.0)">
+      <ellipse cx="0" cy="0" rx="26" ry="13"/>
+      <rect x="-22" y="8" width="5" height="18" rx="2"/>
+      <rect x="-8" y="8" width="5" height="18" rx="2"/>
+      <rect x="8" y="8" width="5" height="18" rx="2"/>
+      <rect x="18" y="8" width="5" height="18" rx="2"/>
+      <path d="M22 -6 q14 -2 17 6 q-9 3 -17 -1z"/>
+    </g>
+  </g>
+
+  <!-- Cerca de madera en primer plano -->
+  <g stroke="#1a160f" stroke-width="9" stroke-linecap="round" opacity="0.9">
+    <line x1="120" y1="700" x2="120" y2="800"/>
+    <line x1="320" y1="690" x2="320" y2="800"/>
+    <line x1="520" y1="700" x2="520" y2="800"/>
+  </g>
+  <g stroke="#1a160f" stroke-width="6" stroke-linecap="round" opacity="0.8">
+    <line x1="80" y1="720" x2="560" y2="715"/>
+    <line x1="80" y1="755" x2="560" y2="752"/>
+  </g>
+</svg>

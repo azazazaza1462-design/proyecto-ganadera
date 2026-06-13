@@ -1,0 +1,39 @@
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo del rancho">
+  <defs>
+    <linearGradient id="ringG" x1="0" y1="0" x2="0" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3A2E22"/>
+      <stop offset="1" stop-color="#211A12"/>
+    </linearGradient>
+    <linearGradient id="bullG" x1="32" y1="34" x2="96" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E9D9A8"/>
+      <stop offset="1" stop-color="#C9A24A"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Disco -->
+  <circle cx="64" cy="64" r="62" fill="url(#ringG)"/>
+  <circle cx="64" cy="64" r="58" fill="none" stroke="#C9A24A" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="64" cy="64" r="52" fill="none" stroke="#5C8A3A" stroke-width="1" stroke-opacity="0.5"/>
+
+  <!-- Cabeza de toro -->
+  <g fill="url(#bullG)">
+    <!-- Cuernos -->
+    <path d="M40 50c-9-2-18-8-22-18 8 3 14 4 20 3 1 5 1 10 2 15z"/>
+    <path d="M88 50c9-2 18-8 22-18-8 3-14 4-20 3-1 5-1 10-2 15z"/>
+    <!-- Orejas -->
+    <path d="M40 49c-6-1-12 1-15 6 5 1 9 3 12 7z"/>
+    <path d="M88 49c6-1 12 1 15 6-5 1-9 3-12 7z"/>
+    <!-- Rostro -->
+    <path d="M64 44c-15 0-25 9-25 24 0 10 5 18 12 24 4 3 8 6 13 6s9-3 13-6c7-6 12-14 12-24 0-15-10-24-25-24z"/>
+  </g>
+
+  <!-- Detalle del hocico (carbón) -->
+  <ellipse cx="64" cy="86" rx="11" ry="8" fill="#211A12" fill-opacity="0.85"/>
+  <circle cx="59" cy="85" r="1.6" fill="#E9D9A8"/>
+  <circle cx="69" cy="85" r="1.6" fill="#E9D9A8"/>
+  <!-- Ojos -->
+  <circle cx="54" cy="66" r="3.2" fill="#211A12"/>
+  <circle cx="74" cy="66" r="3.2" fill="#211A12"/>
+  <!-- Estrella genética / arete -->
+  <circle cx="64" cy="54" r="2.6" fill="#5C8A3A"/>
+</svg>

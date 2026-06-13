@@ -1,0 +1,77 @@
+version: '3.9'
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: rancho_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ranchero
+      POSTGRES_PASSWORD: ranchero_dev_pass
+      POSTGRES_DB: rancho_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - rancho_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ranchero"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: rancho_app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://ranchero:ranchero_dev_pass@db:5432/rancho_db?schema=public
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:-dev_secret_cambiame_en_produccion_por_favor}
+      NEXTAUTH_URL: http://localhost:3000
+      AUTH_TRUST_HOST: "true"
+      NEXT_PUBLIC_APP_NAME: "Rancho App"
+      NEXT_PUBLIC_RANCHO_NOMBRE: "Rancho La Esperanza"
+      NEXT_PUBLIC_WHATSAPP: "+521234567890"
+      NODE_ENV: development
+      # Recordatorios automáticos (ver README § Recordatorios)
+      CRON_SECRET: ${CRON_SECRET:-dev_cron_secret_cambiame}
+      RECORDATORIOS_WHATSAPP: ${RECORDATORIOS_WHATSAPP:-}
+      WHATSAPP_TOKEN: ${WHATSAPP_TOKEN:-}
+      WHATSAPP_PHONE_ID: ${WHATSAPP_PHONE_ID:-}
+      WHATSAPP_TEMPLATE: ${WHATSAPP_TEMPLATE:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RECORDATORIOS_EMAIL_FROM: ${RECORDATORIOS_EMAIL_FROM:-}
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    command: sh -c "npx prisma migrate deploy && npx prisma db seed && npm run dev"
+
+  # Dispara el motor de recordatorios cada hora. El endpoint es idempotente
+  # (no duplica avisos), así que correrlo seguido solo asegura puntualidad.
+  cron:
+    image: curlimages/curl:8.11.1
+    container_name: rancho_cron
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      CRON_SECRET: ${CRON_SECRET:-dev_cron_secret_cambiame}
+    entrypoint:
+      - sh
+      - -c
+      - |
+        sleep 60
+        while true; do
+          curl -sf -X POST -H "Authorization: Bearer $$CRON_SECRET" http://app:3000/api/cron/recordatorios \
+            && echo "[cron] recordatorios OK" \
+            || echo "[cron] recordatorios FALLÓ"
+          sleep 3600
+        done
+
+volumes:
+  rancho_pg_data:
